@@ -9,8 +9,7 @@ const SERVICES = DIVISIONS.map((d) => ({ href: d.href, icon: d.icon, label: d.ti
 
 // shown after "Home · About · Services ▾"
 const LINKS = [
-  { href: "/directors", label: "Directors" },
-  { href: "/team", label: "Team" },
+  { href: "/team", label: "Directors & Team" },
   { href: "/appointments", label: "Appointments" },
   { href: "/reviews", label: "Reviews" },
   { href: "/contact", label: "Contact" },

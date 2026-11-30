@@ -22,8 +22,7 @@ export default function AboutPage() {
         title={<>{COMPANY.name.replace(" (Pvt) Ltd", "")} <span className="text-metal">(Pvt) Ltd</span></>}
         intro="A Sri Lankan company with six divisions under one roof — vehicles & heavy machinery, gems & jewellery, travels, real estate, road & building construction, and import."
       >
-        <Link href="/directors" className="btn-3d btn-gold">Our directors</Link>
-        <Link href="/team" className="btn-3d">Our team</Link>
+        <Link href="/team" className="btn-3d btn-gold">Directors &amp; team</Link>
       </PageHeader>
 
       <Section>

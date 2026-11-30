@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import Hero3D from "@/components/Hero3D";
 import DivisionCard3D from "@/components/DivisionCard3D";
+import ReviewsSection from "@/components/ReviewsSection";
 import TiltCard from "@/components/TiltCard";
 import WorldMap from "@/components/WorldMap";
 import { AdBanner, InlineAds } from "@/components/Ads";
@@ -88,6 +89,11 @@ export default function Home() {
           ))}
         </div>
       </Section>
+
+      {/* CUSTOMER REVIEWS */}
+      <Suspense fallback={<div className="mx-auto mt-28 h-80 max-w-7xl animate-pulse rounded-3xl bg-slate-200/60" />}>
+        <ReviewsSection />
+      </Suspense>
 
       {/* WORLD MAP + WORLD TIME + WEATHER */}
       <Section className="mt-28">
