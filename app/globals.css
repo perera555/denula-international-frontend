@@ -27,6 +27,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip; /* nothing (tilted 3D cards, glows) may cause sideways scrolling */
 }
 
 /* mixed-colour mesh: blue, violet, teal, coral and gold glows */
