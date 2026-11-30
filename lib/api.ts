@@ -11,6 +11,18 @@ export type Pagination = {
 
 export type ListResult<T> = { data: T[]; pagination?: Pagination; ok: boolean };
 
+// Any public JSON body from the backend (cached a few minutes), or null
+export async function getJson<T>(path: string): Promise<T | null> {
+  "use cache";
+  cacheLife("minutes");
+  try {
+    const response = await fetch(`${BACKEND_URL}${path}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+    return response.ok ? ((await response.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
 // Public catalogue data (published listings only). Cached for a few minutes
 // so pages render fast; if the backend is unreachable the page still renders
 // with an empty state instead of crashing.

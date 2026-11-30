@@ -2,15 +2,9 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { DIVISIONS as COMPANY_DIVISIONS } from "@/lib/company";
 
-const DIVISIONS = [
-  { value: "TRAVEL", label: "Travel, visas & overseas jobs" },
-  { value: "GEMS", label: "Gems & jewellery" },
-  { value: "VEHICLES", label: "Vehicles & spare parts" },
-  { value: "EVENTS", label: "Events & rentals" },
-  { value: "IMPORT", label: "Import" },
-  { value: "EXPORT", label: "Export" },
-];
+const DIVISIONS = COMPANY_DIVISIONS.map((d) => ({ value: d.division as string, label: d.title }));
 
 type Status = { kind: "idle" | "sending" | "done" | "error"; text?: string };
 

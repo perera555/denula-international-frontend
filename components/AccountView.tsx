@@ -1,58 +1,94 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import TiltCard from "./TiltCard";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import MemberCard from "./MemberCard";
+import { Avatar, type Me } from "./Nav";
+import { formatDateTime, googleCalendarLink } from "@/lib/calendar";
+import { DIVISIONS } from "@/lib/company";
 import { date, label } from "@/lib/format";
 
-type User = { firstName: string; lastName: string; email: string; role: string };
 type Membership = { cardNumber: string; tier: string; pointsBalance: number; lifetimePoints: number } | null;
-type Row = { id: string; reference?: string; subject?: string; status?: string; division?: string; createdAt?: string; total?: string; currency?: string };
+type Row = {
+  id: string;
+  reference?: string;
+  subject?: string;
+  status?: string;
+  division?: string;
+  createdAt?: string;
+  startAt?: string;
+  endAt?: string;
+  mode?: string;
+};
 
 const TABS = [
-  { key: "enquiries", label: "Enquiries" },
-  { key: "quotations", label: "Quotations" },
-  { key: "orders", label: "Orders" },
-  { key: "travel", label: "Travel & visas" },
-  { key: "jobs", label: "Job applications" },
-  { key: "appointments", label: "Appointments" },
+  { key: "appointments", label: "📅 Appointments" },
+  { key: "enquiries", label: "📨 Enquiries" },
+  { key: "quotations", label: "🧾 Quotations" },
 ];
 
-const TIER_COLOURS: Record<string, string> = {
-  BLUE: "from-sky-400 to-indigo-600",
-  BRONZE: "from-amber-300 to-orange-800",
-  SILVER: "from-slate-200 to-slate-500",
-  GOLD: "from-[#ffe2a3] to-[#c8902e]",
-  PLATINUM: "from-zinc-100 via-violet-300 to-zinc-500",
+const STATUS_COLOURS: Record<string, string> = {
+  REQUESTED: "bg-amber-100 text-amber-800",
+  CONFIRMED: "bg-emerald-100 text-emerald-800",
+  COMPLETED: "bg-slate-100 text-slate-600",
+  CANCELLED: "bg-red-100 text-red-700",
+  NO_SHOW: "bg-red-100 text-red-700",
 };
+
+const divisionName = (value?: string) => DIVISIONS.find((d) => d.division == value)?.title ?? (value ? label(value) : "");
 
 export default function AccountView() {
   const router = useRouter();
-  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const params = useSearchParams();
+  const welcome = params.get("welcome") == "1";
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [membership, setMembership] = useState<Membership>(null);
-  const [tab, setTab] = useState("enquiries");
+  const [tab, setTab] = useState("appointments");
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [photoMessage, setPhotoMessage] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadMe = useCallback(() => {
     fetch("/api/auth/me")
       .then((response) => (response.ok ? response.json() : null))
-      .then((body) => setUser(body?.user ?? null))
-      .catch(() => setUser(null));
+      .then((body) => setMe(body?.user ?? null))
+      .catch(() => setMe(null));
+  }, []);
+
+  useEffect(() => {
+    loadMe();
     fetch("/api/me/membership")
       .then((response) => (response.ok ? response.json() : null))
       .then((body) => setMembership(body?.data ?? null))
       .catch(() => {});
-  }, []);
+  }, [loadMe]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!me) return;
     setRows(null);
     fetch(`/api/me/${tab}?pageSize=20`)
       .then((response) => (response.ok ? response.json() : { data: [] }))
       .then((body) => setRows(body.data ?? []))
       .catch(() => setRows([]));
-  }, [tab, user]);
+  }, [tab, me]);
+
+  async function uploadPhoto(file: File | undefined) {
+    if (!file) return;
+    setPhotoMessage("Uploading…");
+    const form = new FormData();
+    form.append("file", file);
+    const response = await fetch("/api/auth/photo", { method: "POST", body: form }).catch(() => null);
+    const body = await response?.json().catch(() => null);
+    setPhotoMessage(response?.ok ? "Photo updated ✓" : (body?.message ?? "Upload failed."));
+    if (response?.ok) loadMe();
+  }
+
+  async function removePhoto() {
+    await fetch("/api/auth/photo", { method: "DELETE" }).catch(() => null);
+    setPhotoMessage("Photo removed.");
+    loadMe();
+  }
 
   async function signOut() {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
@@ -60,15 +96,15 @@ export default function AccountView() {
     router.refresh();
   }
 
-  if (user === undefined) {
+  if (me === undefined) {
     return <div className="glass h-64 animate-pulse rounded-3xl" />;
   }
 
-  if (user === null) {
+  if (me === null) {
     return (
       <div className="glass rounded-3xl p-12 text-center">
-        <h1 className="text-3xl font-semibold">Please sign in</h1>
-        <p className="mt-2 text-slate-600">Sign in to see your enquiries, quotations, orders and membership.</p>
+        <h1 className="text-3xl font-semibold text-navy">Please sign in</h1>
+        <p className="mt-2 text-slate-600">Sign in to see your member card, appointments, enquiries and quotations.</p>
         <div className="mt-6 flex justify-center gap-3">
           <Link href="/login" className="btn-3d">Sign in</Link>
           <Link href="/register" className="btn-ghost">Create account</Link>
@@ -79,35 +115,59 @@ export default function AccountView() {
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.35em] text-gold-deep">My account</p>
-          <h1 className="mt-3 text-4xl font-semibold">Hello, {user.firstName}</h1>
-          <p className="mt-1 text-slate-600">{user.email}</p>
+      {welcome && (
+        <div className="slide-in mb-8 rounded-3xl bg-gradient-to-r from-blue to-navy p-6 text-white shadow-[0_8px_0_#d4a03a]">
+          <p className="text-2xl font-semibold">🎉 Welcome to Denula, {me.firstName}!</p>
+          <p className="mt-1 text-white/80">Your free member card is ready below. Show your card number at our office to earn points.</p>
         </div>
-        <button onClick={signOut} className="btn-ghost">Sign out</button>
+      )}
+
+      {/* profile header */}
+      <div className="glass flex flex-wrap items-center justify-between gap-6 rounded-3xl p-6">
+        <div className="flex items-center gap-5">
+          <div className="relative">
+            <Avatar me={me} size={88} />
+            <button
+              onClick={() => fileRef.current?.click()}
+              aria-label="Change profile picture"
+              className="absolute -bottom-1 -right-1 grid h-9 w-9 place-items-center rounded-full bg-gold text-sm shadow-[0_4px_0_#7a5212] transition hover:-translate-y-0.5"
+            >
+              📷
+            </button>
+            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => uploadPhoto(e.target.files?.[0])} />
+          </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.3em] text-gold-deep">My account</p>
+            <h1 className="mt-1 text-3xl font-semibold text-navy">{me.firstName} {me.lastName}</h1>
+            <p className="text-slate-600">{me.email}</p>
+            <p className="mt-1 text-xs text-slate-500">
+              {photoMessage ?? "Tap 📷 to add a profile picture (JPG, PNG or WEBP, up to 5 MB)."}
+              {me.photoUrl && !photoMessage && (
+                <button onClick={removePhoto} className="ml-2 font-semibold text-red-600 hover:underline">Remove photo</button>
+              )}
+            </p>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Link href="/appointments" className="btn-3d">Book appointment</Link>
+          <button onClick={signOut} className="btn-ghost">Sign out</button>
+        </div>
       </div>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[22rem_1fr]">
-        {/* 3D membership card */}
-        <TiltCard className="h-fit !rounded-[1.6rem] p-0" max={14}>
-          <div className={`pop-sm aspect-[1.586] rounded-[1.6rem] bg-gradient-to-br p-6 text-black ${TIER_COLOURS[membership?.tier ?? "BLUE"] ?? TIER_COLOURS.BLUE}`}>
-            <div className="flex h-full flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <p className="font-display text-lg font-bold tracking-wide">DENULA</p>
-                <p className="rounded-full bg-black/20 px-3 py-1 text-xs font-semibold uppercase">{membership ? label(membership.tier) : "Member"}</p>
-              </div>
-              <div className="pop">
-                <p className="text-xs uppercase opacity-70">Points balance</p>
-                <p className="font-display text-3xl font-bold">{membership?.pointsBalance?.toLocaleString() ?? "—"}</p>
-              </div>
-              <div className="flex items-end justify-between text-sm">
-                <p className="font-mono tracking-widest">{membership?.cardNumber ?? "Card issued on first enquiry"}</p>
-                <p className="font-semibold">{user.firstName} {user.lastName}</p>
-              </div>
-            </div>
-          </div>
-        </TiltCard>
+      <div className="mt-8 grid gap-8 lg:grid-cols-[22rem_1fr]">
+        <div>
+          <MemberCard
+            name={`${me.firstName} ${me.lastName ?? ""}`}
+            tier={membership?.tier ?? "BLUE"}
+            cardNumber={membership?.cardNumber}
+            points={membership?.pointsBalance}
+          />
+          {membership && (
+            <p className="mt-4 text-center text-sm text-slate-600">
+              Lifetime points: <b className="text-navy">{membership.lifetimePoints.toLocaleString()}</b>
+            </p>
+          )}
+        </div>
 
         <div className="glass rounded-3xl p-6">
           <div className="flex flex-wrap gap-2">
@@ -116,7 +176,7 @@ export default function AccountView() {
                 key={item.key}
                 onClick={() => setTab(item.key)}
                 className={`rounded-full px-4 py-2 text-sm transition ${
-                  tab == item.key ? "bg-blue font-semibold text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-100"
+                  tab == item.key ? "bg-blue font-semibold text-white shadow-[0_4px_0_#12307f]" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                 }`}
               >
                 {item.label}
@@ -128,21 +188,51 @@ export default function AccountView() {
               <div className="h-32 animate-pulse rounded-2xl bg-slate-100" />
             ) : rows.length == 0 ? (
               <p className="rounded-2xl bg-slate-100 p-8 text-center text-slate-600">
-                Nothing here yet. <Link href="/contact" className="text-gold-deep hover:underline">Send an enquiry</Link>
+                Nothing here yet.{" "}
+                <Link href={tab == "appointments" ? "/appointments" : "/contact"} className="font-semibold text-blue hover:underline">
+                  {tab == "appointments" ? "Book an appointment" : "Send an enquiry"}
+                </Link>
               </p>
             ) : (
-              <ul className="divide-y divide-slate-200">
+              <ul className="space-y-3">
                 {rows.map((row) => (
-                  <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-                    <div>
-                      <p className="font-medium">{row.subject ?? row.reference ?? row.id.slice(0, 8)}</p>
-                      <p className="text-xs text-slate-500">
-                        {[row.reference, row.division && label(row.division), date(row.createdAt)].filter(Boolean).join(" · ")}
-                      </p>
+                  <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm">
+                    <div className="flex items-center gap-4">
+                      {row.startAt && (
+                        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-navy text-center leading-tight text-white shadow-[0_4px_0_#d4a03a]">
+                          <span>
+                            <span className="block font-display text-xl font-bold">
+                              {new Date(row.startAt).toLocaleDateString("en-GB", { timeZone: "Asia/Colombo", day: "numeric" })}
+                            </span>
+                            <span className="block text-[10px] uppercase">
+                              {new Date(row.startAt).toLocaleDateString("en-GB", { timeZone: "Asia/Colombo", month: "short" })}
+                            </span>
+                          </span>
+                        </span>
+                      )}
+                      <div>
+                        <p className="font-semibold text-navy">{row.subject ?? row.reference}</p>
+                        {row.startAt && <p className="text-sm font-medium text-blue">🕘 {formatDateTime(row.startAt)}</p>}
+                        <p className="text-xs text-slate-500">
+                          {[row.reference, divisionName(row.division), row.mode && label(row.mode), !row.startAt && date(row.createdAt)].filter(Boolean).join(" · ")}
+                        </p>
+                      </div>
                     </div>
-                    {row.status && (
-                      <span className="rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-xs text-gold-deep">{label(row.status)}</span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {row.status && (
+                        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${STATUS_COLOURS[row.status] ?? "bg-gold-soft text-gold-deep"}`}>{label(row.status)}</span>
+                      )}
+                      {row.startAt && row.endAt && row.status != "CANCELLED" && (
+                        <a
+                          href={googleCalendarLink({ subject: row.subject ?? "Appointment", reference: row.reference ?? "", startAt: row.startAt, endAt: row.endAt, mode: row.mode })}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-blue hover:bg-sky"
+                        >
+                          + Google Calendar
+                        </a>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import EnquiryForm from "@/components/EnquiryForm";
+import OfficeMap from "@/components/OfficeMap";
 import TiltCard from "@/components/TiltCard";
 import { PageHeader, Section } from "@/components/ui";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "Contact Us" };
 const CHANNELS = [
   { icon: "💬", title: "Chat with our assistant", text: "Tap the gold button at the bottom right for instant answers, any time." },
   { icon: "📩", title: "Send an enquiry", text: "Every enquiry gets a reference number and a named team member." },
-  { icon: "🧾", title: "Track it online", text: "Create an account to follow your quotations, orders and visa cases." },
+  { icon: "📅", title: "Book an appointment", text: "Meet us at the office or by phone or video — pick a time on the Appointments page." },
 ];
 
 export default function ContactPage() {
@@ -38,6 +39,9 @@ export default function ContactPage() {
             <EnquiryForm />
           </Suspense>
         </div>
+      </Section>
+      <Section className="mt-20">
+        <OfficeMap />
       </Section>
     </>
   );

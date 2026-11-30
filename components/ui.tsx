@@ -7,10 +7,11 @@ const HEADER_IMAGES: Record<string, string> = {
   jobs: "photo-1486406146926-c627a92ad1ab",
   gems: "photo-1615655096345-61a54750068d",
   vehicles: "photo-1503376780353-7e6692767b70",
-  events: "photo-1540575467063-178a50c2df87",
-  shop: "photo-1494412574643-ff11b0a5c1c3",
+  "real-estate": "photo-1600596542815-ffad4c1539a9",
+  construction: "photo-1541888946425-d81bb19240f5",
+  import: "photo-1494412574643-ff11b0a5c1c3",
+  appointments: "photo-1506784983877-45594efa4cbe",
   about: "photo-1521737604893-d14cc237f11d",
-  stories: "photo-1436491865332-7a61a109cc05",
   contact: "photo-1423666639041-f56000c27a9a",
 };
 

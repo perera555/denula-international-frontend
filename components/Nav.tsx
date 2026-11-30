@@ -3,23 +3,21 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { DIVISIONS } from "@/lib/company";
 
-const SERVICES = [
-  { href: "/travel", icon: "✈️", label: "Travel & Tours", text: "Packages, hotels, tickets, visas" },
-  { href: "/jobs", icon: "💼", label: "Overseas Jobs", text: "Verified vacancies abroad" },
-  { href: "/gems", icon: "💎", label: "Gems & Jewellery", text: "Certified Ceylon gems" },
-  { href: "/vehicles", icon: "🚙", label: "Vehicles & Parts", text: "Cars, machinery, spares" },
-  { href: "/events", icon: "🎪", label: "Events & Rentals", text: "Shows and equipment hire" },
-  { href: "/shop", icon: "🌍", label: "Shop & Trade", text: "Import, export, online shop" },
-];
+const SERVICES = DIVISIONS.map((d) => ({ href: d.href, icon: d.icon, label: d.title, text: d.services.join(" · ") }));
 
+// shown after "Home · About · Services ▾"
 const LINKS = [
-  { href: "/travel", label: "Tours" },
-  { href: "/jobs", label: "Jobs" },
-  { href: "/stories", label: "Success Stories" },
-  { href: "/about", label: "About" },
+  { href: "/directors", label: "Directors" },
+  { href: "/team", label: "Team" },
+  { href: "/appointments", label: "Appointments" },
+  { href: "/reviews", label: "Reviews" },
   { href: "/contact", label: "Contact" },
 ];
+
+// the separate admin app (denula-international-admin)
+const ADMIN_URL = process.env.NEXT_PUBLIC_ADMIN_URL ?? "https://denula-international-admin.vercel.app";
 
 export type Me = { firstName: string; lastName: string; email: string; role: string; photoUrl: string | null };
 export const isStaff = (role?: string) => role == "ADMIN" || role == "STAFF" || role == "FINANCE";
@@ -98,12 +96,28 @@ export default function Nav() {
           </span>
         </Link>
 
-        <ul className="hidden items-center gap-1 lg:flex">
+        <ul className="hidden items-center gap-0.5 xl:flex">
+          <li>
+            <Link
+              href="/"
+              className={`rounded-xl px-2.5 py-2 text-sm font-medium transition hover:bg-slate-100 ${pathname == "/" ? "text-blue" : "text-slate-700"}`}
+            >
+              Home
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/about"
+              className={`rounded-xl px-2.5 py-2 text-sm font-medium transition hover:bg-slate-100 ${active("/about") ? "text-blue" : "text-slate-700"}`}
+            >
+              About
+            </Link>
+          </li>
           <li className="relative" onMouseEnter={() => setServices(true)} onMouseLeave={() => setServices(false)}>
             <button
               onClick={() => setServices(!services)}
               aria-expanded={services}
-              className={`flex items-center gap-1 rounded-xl px-3.5 py-2 text-sm font-medium transition hover:bg-slate-100 ${
+              className={`flex items-center gap-1 rounded-xl px-2.5 py-2 text-sm font-medium transition hover:bg-slate-100 ${
                 SERVICES.some((s) => active(s.href)) ? "text-blue" : "text-slate-700"
               }`}
             >
@@ -131,7 +145,7 @@ export default function Nav() {
             <li key={link.href}>
               <Link
                 href={link.href}
-                className={`rounded-xl px-3.5 py-2 text-sm font-medium transition hover:bg-slate-100 ${active(link.href) ? "text-blue" : "text-slate-700"}`}
+                className={`rounded-xl px-2.5 py-2 text-sm font-medium transition hover:bg-slate-100 ${active(link.href) ? "text-blue" : "text-slate-700"}`}
               >
                 {link.label}
               </Link>
@@ -164,11 +178,11 @@ export default function Nav() {
                     </div>
                   </div>
                   {isStaff(me.role) && (
-                    <Link href="/admin" className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-blue hover:bg-sky">
-                      📊 Admin dashboard
-                    </Link>
+                    <a href={ADMIN_URL} className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-blue hover:bg-sky">
+                      📊 Admin portal
+                    </a>
                   )}
-                  <Link href={isStaff(me.role) ? "/admin?tab=profile" : "/account"} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm hover:bg-slate-100">
+                  <Link href="/account" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm hover:bg-slate-100">
                     👤 My profile
                   </Link>
                   <button onClick={signOut} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-red-600 hover:bg-red-50">
@@ -182,12 +196,12 @@ export default function Nav() {
               <Link href="/login" className="hidden rounded-xl px-3.5 py-2 text-sm font-semibold text-navy hover:bg-slate-100 sm:block">
                 Sign in
               </Link>
-              <Link href="/contact" className="btn-3d !px-4 !py-2 text-sm">
-                Get a quote
-              </Link>
             </>
           )}
-          <button aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)} className="rounded-xl p-2 text-navy hover:bg-slate-100 lg:hidden">
+          <a href={ADMIN_URL} className="btn-3d btn-gold hidden !px-4 !py-2 text-sm sm:inline-flex" title="Staff and administrator login">
+            🔐 Admin Portal
+          </a>
+          <button aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)} className="rounded-xl p-2 text-navy hover:bg-slate-100 xl:hidden">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
             </svg>
@@ -196,7 +210,7 @@ export default function Nav() {
       </nav>
 
       {open && (
-        <div className="glass slide-in mx-auto mt-2 max-w-7xl rounded-2xl p-3 lg:hidden">
+        <div className="glass slide-in mx-auto mt-2 max-w-7xl rounded-2xl p-3 xl:hidden">
           <div className="grid grid-cols-2 gap-1">
             {SERVICES.map((service) => (
               <Link key={service.href} href={service.href} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm hover:bg-sky">
@@ -205,7 +219,10 @@ export default function Nav() {
             ))}
           </div>
           <div className="mt-2 grid grid-cols-3 gap-1 border-t border-slate-200 pt-2">
-            {LINKS.slice(2).map((link) => (
+            <a href={ADMIN_URL} className="col-span-3 rounded-xl bg-gold px-3 py-2.5 text-center text-sm font-semibold text-navy">🔐 Admin Portal</a>
+            <Link href="/" className="rounded-xl px-3 py-2 text-center text-sm font-semibold hover:bg-slate-100">Home</Link>
+            <Link href="/about" className="rounded-xl px-3 py-2 text-center text-sm hover:bg-slate-100">About</Link>
+            {LINKS.map((link) => (
               <Link key={link.href} href={link.href} className="rounded-xl px-3 py-2 text-center text-sm hover:bg-slate-100">
                 {link.label}
               </Link>
