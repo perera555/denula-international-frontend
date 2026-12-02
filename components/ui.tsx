@@ -3,13 +3,14 @@ import type { ReactNode } from "react";
 import TiltCard from "./TiltCard";
 
 const HEADER_IMAGES: Record<string, string> = {
-  travel: "photo-1507525428034-b723cf961d3e",
-  jobs: "photo-1486406146926-c627a92ad1ab",
-  gems: "photo-1615655096345-61a54750068d",
-  vehicles: "photo-1503376780353-7e6692767b70",
-  "real-estate": "photo-1600596542815-ffad4c1539a9",
-  construction: "photo-1541888946425-d81bb19240f5",
-  import: "photo-1494412574643-ff11b0a5c1c3",
+  tours: "photo-1507525428034-b723cf961d3e", // beach
+  import: "photo-1494412574643-ff11b0a5c1c3", // container port
+  export: "photo-1605100804763-247f67b3557e", // sapphire ring
+  "real-estate": "photo-1600596542815-ffad4c1539a9", // villa
+  construction: "photo-1541888946425-d81bb19240f5", // construction site
+  transport: "photo-1580901368919-7738efb0f87e", // excavator
+  shop: "photo-1590496793929-36417d3117de", // containers from above
+  gallery: "photo-1503376780353-7e6692767b70", // car
   appointments: "photo-1506784983877-45594efa4cbe",
   about: "photo-1521737604893-d14cc237f11d",
   contact: "photo-1423666639041-f56000c27a9a",

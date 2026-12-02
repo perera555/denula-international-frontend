@@ -21,6 +21,9 @@ class WebGLBoundary extends Component<{ children: ReactNode }, { failed: boolean
   static getDerivedStateFromError() {
     return { failed: true };
   }
+  componentDidCatch(error: unknown) {
+    console.error("3D hero could not start - showing the placeholder instead:", error);
+  }
   render() {
     return this.state.failed ? <Fallback /> : this.props.children;
   }

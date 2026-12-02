@@ -12,7 +12,7 @@ const unsplash = (id: string) => `https://images.unsplash.com/${id}?auto=format&
 export const DEFAULT_ADS: { topbar: TopbarAd; slides: SlideAd[]; inline: InlineAd[] } = {
   topbar: {
     text: "✈️ Early-bird offer: up to 20% off Dubai & Maldives tours booked this month · 🏡 New land blocks for sale in Kaduwela · 🛠️ Power tools now in stock",
-    link: "/travel",
+    link: "/tours",
     linkLabel: "View offers",
   },
   slides: [
@@ -22,23 +22,23 @@ export const DEFAULT_ADS: { topbar: TopbarAd; slides: SlideAd[]; inline: InlineA
       subtitle: "4 nights in an overwater villa with flights, transfers and breakfast.",
       image: unsplash("photo-1514282401047-d79a71a590e8"),
       cta: "Book this tour",
-      link: "/travel",
+      link: "/tours",
     },
     {
       badge: "Vehicles",
       title: "Heavy machines & brand new vehicles",
       subtitle: "Excavators, loaders and vehicles imported to order with full support.",
-      image: unsplash("photo-1581094794329-c8112a89af12"),
-      cta: "View vehicles",
-      link: "/vehicles",
+      image: unsplash("photo-1580901368919-7738efb0f87e"),
+      cta: "See imports",
+      link: "/import",
     },
     {
       badge: "Certified gems",
       title: "Natural Ceylon blue sapphires",
       subtitle: "Every stone with lab certificate and full treatment disclosure.",
       image: unsplash("photo-1605100804763-247f67b3557e"),
-      cta: "Explore gems",
-      link: "/gems",
+      cta: "Gem export",
+      link: "/export",
     },
   ],
   inline: [

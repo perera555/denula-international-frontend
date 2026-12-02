@@ -2,31 +2,37 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import DivisionServices from "@/components/DivisionServices";
 import TiltCard from "@/components/TiltCard";
-import { PageHeader, Section, SectionTitle } from "@/components/ui";
+import { PageHeader, Section, SectionTitle, enquireHref } from "@/components/ui";
 import { divisionBySlug } from "@/lib/company";
 
-export const metadata: Metadata = { title: "Road & Building Construction" };
+export const metadata: Metadata = { title: "Construction" };
 
 const division = divisionBySlug("construction");
 
 const DETAILS: Record<string, string> = {
-  "Government contractor": "Registered contractor for government and provincial council road and building tenders.",
-  "Road construction": "New roads, carpeting, concrete roads, drainage and culverts — from survey to handover.",
-  "Building construction": "Houses, commercial buildings and public buildings built to plan, on time and on budget.",
+  "Building construction": "Planning and construction of any type of property - commercial and non-commercial - and any structural building.",
+  "Road construction & maintenance": "Construction and maintenance of roadways in Sri Lanka.",
+  "Building materials": "Supply of building materials of high quality.",
+  "Engineering services": "Professional engineering services from planning to handover.",
 };
 
 const STEPS = [
   { n: "01", title: "Site visit & survey", text: "Our engineers visit, measure and understand your needs." },
-  { n: "02", title: "Estimate & plan", text: "A detailed BOQ, timeline and drawings for approval." },
+  { n: "02", title: "Estimate & plan", text: "A detailed estimate, timeline and drawings for approval." },
   { n: "03", title: "Build & supervise", text: "Our own machinery and crews, with daily site supervision." },
-  { n: "04", title: "Handover", text: "Final inspection, completion certificate and warranty." },
+  { n: "04", title: "Handover", text: "Final inspection, completion and after-care." },
 ];
 
 export default function ConstructionPage() {
   return (
     <>
-      <PageHeader image="construction" eyebrow={division.title} title={<>Building the <span className="text-metal">nation&apos;s roads</span></>} intro={division.text}>
-        <Link href="/contact?division=CONSTRUCTION&subject=Construction%20estimate" className="btn-3d btn-gold">Request an estimate</Link>
+      <PageHeader
+        image="construction"
+        eyebrow="Construction"
+        title={<>Building <span className="text-metal">Sri Lanka</span></>}
+        intro="We are a pioneer company engaged in planning and construction of any type of property, commercial and non-commercial, and in the construction and maintenance of roadways in Sri Lanka."
+      >
+        <Link href={enquireHref("CONSTRUCTION", "Construction estimate")} className="btn-3d btn-gold">Request an estimate</Link>
         <Link href="/appointments?division=CONSTRUCTION" className="btn-3d">Meet our engineers</Link>
       </PageHeader>
       <Section>

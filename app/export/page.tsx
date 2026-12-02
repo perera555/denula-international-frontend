@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { InlineAds } from "@/components/Ads";
 import DivisionServices from "@/components/DivisionServices";
 import GridSkeleton from "@/components/Skeleton";
 import { EmptyState, Grid, ListingCard, PageHeader, Section, SectionTitle, enquireHref } from "@/components/ui";
@@ -10,15 +9,14 @@ import { divisionBySlug } from "@/lib/company";
 import { imageUrl, label, price } from "@/lib/format";
 import type { Gem } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Gems & Jewellery" };
+export const metadata: Metadata = { title: "Export" };
 
-const division = divisionBySlug("gems");
+const division = divisionBySlug("export");
 
 const DETAILS: Record<string, string> = {
-  "Gem mining": "Licensed gem pits in Sri Lanka's gem belt, worked by our own teams.",
-  "Gem dealing": "Rough and cut sapphires, rubies and rare stones bought and sold with full disclosure.",
-  "Gem export": "Certified stones shipped worldwide with export licence, insurance and paperwork.",
-  "Gem import": "Rough and cut stones sourced from Africa and Asia for cutting and resale.",
+  "All kinds of gems": "We are exporters of every variety and all kinds of gems, including natural Ceylon sapphires.",
+  "Worldwide network": "Our exporting has reached a network of buyers around the world.",
+  "Certified & insured shipping": "Stones travel with certificates, export documents and insurance.",
 };
 
 async function Gems() {
@@ -34,33 +32,29 @@ async function Gems() {
           title={gem.name}
           subtitle={[gem.weight ? `${Number(gem.weight)} ${gem.weightUnit}` : null, gem.origin].filter(Boolean).join(" · ")}
           body={gem.description}
-          meta={[gem.colour, gem.treatment, label(gem.itemType)].filter((v): v is string => !!v)}
+          meta={[gem.colour, gem.treatment].filter((v): v is string => !!v)}
           priceText={price(gem.pricingMode, gem.price, gem.currency)}
-          href={enquireHref("GEMS", `Gem: ${gem.name} (${gem.sku})`, "GEM_ITEM", gem.id)}
+          href={enquireHref("EXPORT", `Gem export: ${gem.name} (${gem.sku})`, "GEM_ITEM", gem.id)}
         />
       ))}
     </Grid>
   );
 }
 
-export default function GemsPage() {
+export default function ExportPage() {
   return (
     <>
-      <PageHeader image="gems" eyebrow={division.title} title={<>From the mine to <span className="text-metal">the world</span></>} intro={division.text}>
-        <Link href="/appointments?division=GEMS" className="btn-3d btn-gold">Book a viewing</Link>
+      <PageHeader image="export" eyebrow="Export" title={<>Gems for <span className="text-metal">the world</span></>} intro="We are exporters of any variety and all kinds of gems. Our exporting has reached a network around the world.">
+        <Link href={enquireHref("EXPORT", "Gem export enquiry")} className="btn-3d btn-gold">Buyer enquiry</Link>
+        <Link href="/appointments?division=EXPORT" className="btn-3d">Book a viewing</Link>
       </PageHeader>
       <Section>
         <DivisionServices division={division} details={DETAILS} />
       </Section>
       <Section className="mt-20">
-        <SectionTitle eyebrow="Available now" title="Gems & jewellery" />
+        <SectionTitle eyebrow="Available for export" title="Gems" />
         <Suspense fallback={<GridSkeleton />}>
           <Gems />
-        </Suspense>
-      </Section>
-      <Section className="mt-24">
-        <Suspense fallback={null}>
-          <InlineAds />
         </Suspense>
       </Section>
     </>

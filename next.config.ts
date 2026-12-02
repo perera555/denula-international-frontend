@@ -20,6 +20,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // pages renamed when the site followed the company's new structure
+  async redirects() {
+    return [
+      { source: "/vehicles", destination: "/import", permanent: true },
+      { source: "/gems", destination: "/export", permanent: true },
+      { source: "/travel", destination: "/tours", permanent: true },
+    ];
+  },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${BACKEND_URL}/api/:path*` }];
   },

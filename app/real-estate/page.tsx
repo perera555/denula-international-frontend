@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import DivisionServices from "@/components/DivisionServices";
 import TiltCard from "@/components/TiltCard";
-import { PageHeader, Section, SectionTitle } from "@/components/ui";
+import { PageHeader, Section, SectionTitle, enquireHref } from "@/components/ui";
 import { divisionBySlug } from "@/lib/company";
 
 export const metadata: Metadata = { title: "Real Estate" };
@@ -10,28 +10,34 @@ export const metadata: Metadata = { title: "Real Estate" };
 const division = divisionBySlug("real-estate");
 
 const DETAILS: Record<string, string> = {
-  "Develop estates": "We buy land, survey, clear and develop it into blocks with roads, water and electricity.",
-  "Sell estates": "Residential and commercial land with clear deeds, approved plans and easy payment options.",
+  "Buying properties": "We buy properties - tell us about the land or building you want to sell.",
+  Apartments: "We construct and sell comfortable apartments.",
+  "Commercial properties": "Commercial properties built and sold to match today's demand in Sri Lanka.",
 };
 
 const PROMISES = [
-  { icon: "📜", title: "Clear title", text: "Every block checked by our lawyers before it is offered." },
-  { icon: "🛣️", title: "Ready to build", text: "Access roads, water and electricity planned in from day one." },
+  { icon: "📜", title: "Clear title", text: "Every property checked by our lawyers before it is offered." },
+  { icon: "🏗️", title: "Built by us", text: "Apartments and commercial buildings constructed by our own construction team." },
   { icon: "🤝", title: "Easy payments", text: "Instalment plans and help arranging a bank loan." },
 ];
 
 export default function RealEstatePage() {
   return (
     <>
-      <PageHeader image="real-estate" eyebrow={division.title} title={<>Land you can <span className="text-metal">build on</span></>} intro={division.text}>
-        <Link href="/appointments?division=REAL_ESTATE&subject=Site%20visit" className="btn-3d btn-gold">Book a site visit</Link>
-        <Link href="/contact?division=REAL_ESTATE&subject=Land%20enquiry" className="btn-3d">Enquire about land</Link>
+      <PageHeader
+        image="real-estate"
+        eyebrow="Real Estate"
+        title={<>Homes and <span className="text-metal">investments</span></>}
+        intro="With the perception of prevailing demand within Sri Lanka, Denula International is engaged in buying properties, and in building and selling comfortable apartments and commercial properties."
+      >
+        <Link href={enquireHref("REAL_ESTATE", "Property enquiry")} className="btn-3d btn-gold">Property enquiry</Link>
+        <Link href="/appointments?division=REAL_ESTATE&subject=Site%20visit" className="btn-3d">Book a site visit</Link>
       </PageHeader>
       <Section>
         <DivisionServices division={division} details={DETAILS} />
       </Section>
       <Section className="mt-20">
-        <SectionTitle eyebrow="Why buy with Denula" title="Peace of mind with every block" />
+        <SectionTitle eyebrow="Why Denula" title="Peace of mind with every property" />
         <div className="grid gap-6 md:grid-cols-3">
           {PROMISES.map((item) => (
             <TiltCard key={item.title} className="p-7">

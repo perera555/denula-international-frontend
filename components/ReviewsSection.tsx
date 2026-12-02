@@ -1,40 +1,49 @@
 import Link from "next/link";
 import ReviewCard from "./ReviewCard";
 import TiltCard from "./TiltCard";
-import { Section, SectionTitle } from "./ui";
+import { SectionTitle } from "./ui";
 import { getDenulaReviews } from "@/lib/reviews";
 
-// Home page: rating summary + the latest Denula reviews (samples until real ones exist)
+// Home page: rating summary + the latest Denula reviews moving across the page
+// (samples until real ones exist). Hover pauses the row.
 export default async function ReviewsSection() {
-  const { reviews, summary, samples } = await getDenulaReviews(6);
+  const { reviews, summary, samples } = await getDenulaReviews(12);
+  const doubled = [...reviews, ...reviews];
 
   return (
-    <Section className="mt-28">
-      <SectionTitle eyebrow="Customer reviews" title={<>What our customers <span className="text-gradient">say</span></>}>
-        <Link href="/reviews" className="btn-ghost">All reviews →</Link>
-      </SectionTitle>
-      {samples && (
-        <p className="mb-5 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          These are sample reviews to show the layout. They will be replaced automatically by real customer reviews.
-        </p>
-      )}
-
-      <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
-        <TiltCard className="h-fit bg-gradient-to-br from-navy via-blue to-violet-700 p-8 text-center text-white">
-          <p className="pop font-display text-7xl font-bold">{summary.average ?? "–"}</p>
-          <p className="pop-sm mt-2 text-3xl tracking-wider text-gold">{"★".repeat(Math.round(summary.average ?? 0))}</p>
-          <p className="pop-sm mt-2 text-sm text-white/75">
-            {samples ? "Sample rating" : `Based on ${summary.count} review${summary.count == 1 ? "" : "s"}`}
+    <section className="mt-28">
+      <div className="mx-auto max-w-7xl px-6">
+        <SectionTitle eyebrow="Customer reviews" title={<>What our customers <span className="text-gradient">say</span></>}>
+          <div className="flex items-center gap-3">
+            <TiltCard className="flex items-center gap-3 bg-gradient-to-br from-navy via-blue to-violet-700 px-5 py-3 text-white" max={8}>
+              <span className="pop font-display text-3xl font-bold">{summary.average ?? "–"}</span>
+              <span className="pop-sm leading-tight">
+                <span className="block text-gold">{"★".repeat(Math.round(summary.average ?? 0))}</span>
+                <span className="block text-xs text-white/75">{samples ? "Sample rating" : `${summary.count} review${summary.count == 1 ? "" : "s"}`}</span>
+              </span>
+            </TiltCard>
+            <Link href="/reviews" className="btn-3d btn-gold">Write a review</Link>
+          </div>
+        </SectionTitle>
+        {samples && (
+          <p className="mb-2 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            These are sample reviews to show the layout. They will be replaced automatically by real customer reviews.
           </p>
-          <Link href="/reviews" className="pop-sm btn-3d btn-gold mt-6 !px-4 !py-2 text-sm">Write a review</Link>
-        </TiltCard>
+        )}
+      </div>
 
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {reviews.map((review) => (
-            <ReviewCard key={review.id} review={review} clamp />
+      <div className="scroll-mask py-6">
+        <div className="scroll-row gap-6" style={{ ["--scroll-duration" as string]: `${Math.max(45, reviews.length * 9)}s` }}>
+          {doubled.map((review, i) => (
+            <div key={`${review.id}-${i}`} className="w-[22rem] shrink-0" aria-hidden={i >= reviews.length}>
+              <ReviewCard review={review} clamp />
+            </div>
           ))}
         </div>
       </div>
-    </Section>
+      <div className="text-center">
+        <Link href="/reviews" className="text-sm font-semibold text-blue hover:underline">Read all reviews →</Link>
+      </div>
+    </section>
   );
 }

@@ -25,7 +25,7 @@ export default function PersonCard({ person, large, address }: { person: Person;
           }`}
         >
           {photo ? (
-            <SafeImage src={photo} alt={person.name} className="h-full w-full object-cover" fallback={initialsBadge} />
+            <SafeImage src={photo} alt={person.name} className="h-full w-full object-cover object-[center_22%]" fallback={initialsBadge} />
           ) : (
             initialsBadge
           )}

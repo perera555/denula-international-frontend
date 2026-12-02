@@ -309,6 +309,38 @@ h3,
 .lift-1 { transform: translateZ(30px); }
 .lift-2 { transform: translateZ(45px); }
 
+/* endlessly moving rows (photos, reviews): the content is rendered twice and
+   slides by half its width; hovering pauses it so people can read */
+@keyframes scroll-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.scroll-row {
+  display: flex;
+  width: max-content;
+  animation: scroll-left var(--scroll-duration, 60s) linear infinite;
+}
+.scroll-row.reverse {
+  animation-direction: reverse;
+}
+.scroll-mask:hover .scroll-row {
+  animation-play-state: paused;
+}
+.scroll-mask {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+
+/* hero photos: slow cinematic zoom while a picture is showing */
+@keyframes ken-burns {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.14) translate3d(-1.5%, -1%, 0); }
+}
+.ken-burns {
+  animation: ken-burns 8s ease-out forwards;
+  will-change: transform;
+}
+
 /* scrolling announcement text */
 @keyframes marquee {
   from { transform: translateX(0); }
@@ -331,10 +363,54 @@ h3,
   .floaty,
   .cube,
   .grid-floor,
-  .marquee {
+  .marquee,
+  .scroll-row,
+  .ken-burns {
     animation: none;
   }
   .tilt {
     transform: none !important;
+  }
+}
+
+/* nav bar links: white on navy, a gold line slides in under the hovered / current page */
+.nav-link {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+  border-radius: 0.6rem;
+  padding: 0.5rem 0.55rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
+  transition: color 0.2s;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.55rem;
+  right: 0.55rem;
+  bottom: 0.2rem;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--gold), #ffe2a3);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+.nav-link:hover {
+  color: #fff;
+}
+.nav-link:hover::after,
+.nav-link.is-active::after {
+  transform: scaleX(1);
+}
+.nav-link.is-active {
+  color: var(--gold);
+}
+@media (min-width: 1536px) {
+  .nav-link {
+    padding: 0.5rem 0.7rem;
+    font-size: 14px;
   }
 }

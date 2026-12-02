@@ -10,22 +10,21 @@ import { divisionBySlug } from "@/lib/company";
 import { imageUrl, price } from "@/lib/format";
 import type { Tour } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Travels" };
+export const metadata: Metadata = { title: "Inbound / Outbound Tours" };
 
-const division = divisionBySlug("travel");
+const division = divisionBySlug("tours");
 
 const DETAILS: Record<string, string> = {
-  Visa: "Tourist, business, work and student visas — we prepare and check every document.",
-  "Air tickets": "Best fares on all major airlines, one-way, return and multi-city.",
-  "Outbound tours": "Holiday packages from Sri Lanka to Dubai, Maldives, Thailand, India and more.",
-  "Inbound tours": "Tours of Sri Lanka for overseas visitors — culture, hill country, beaches and wildlife.",
+  "Outbound tours": "Holiday packages from Sri Lanka to destinations around the world.",
+  "Inbound tours": "Tours of Sri Lanka for visitors - culture, hill country, beaches and wildlife.",
+  "Tailor-made packages": "Packages made to your requirements: dates, budget, hotels and places you want to see.",
 };
 
 async function Tours({ type, title }: { type: "OUTBOUND" | "INBOUND"; title: string }) {
   const { data, ok } = await getList<Tour>(`/api/travel/tours?pageSize=12&tourType=${type}`);
   return (
     <Section className="mt-20">
-      <SectionTitle eyebrow="Travels" title={title} />
+      <SectionTitle eyebrow="Holiday packages" title={title} />
       {data.length == 0 ? (
         <EmptyState what={title.toLowerCase()} ok={ok} />
       ) : (
@@ -49,12 +48,17 @@ async function Tours({ type, title }: { type: "OUTBOUND" | "INBOUND"; title: str
   );
 }
 
-export default function TravelPage() {
+export default function ToursPage() {
   return (
     <>
-      <PageHeader image="travel" eyebrow={division.title} title={<>Journeys crafted <span className="text-metal">end to end</span></>} intro={division.text}>
-        <Link href={enquireHref("TRAVEL", "Visa")} className="btn-3d">Visa help</Link>
-        <Link href={enquireHref("TRAVEL", "Air tickets")} className="btn-3d btn-gold">Request air tickets</Link>
+      <PageHeader
+        image="tours"
+        eyebrow="Inbound / Outbound Tours"
+        title={<>Holidays <span className="text-metal">made for you</span></>}
+        intro="We are organisers of all kinds of inbound and outbound holiday packages. Choose one of our arranged packages, or let us make a tailor-made package to your requirements."
+      >
+        <Link href={enquireHref("TRAVEL", "Tailor-made holiday package")} className="btn-3d btn-gold">Request a tailor-made tour</Link>
+        <Link href="/appointments?division=TRAVEL" className="btn-3d">Book a meeting</Link>
       </PageHeader>
       <Section>
         <DivisionServices division={division} details={DETAILS} />

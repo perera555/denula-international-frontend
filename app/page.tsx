@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import Hero3D from "@/components/Hero3D";
+import HeroBackground from "@/components/HeroBackground";
 import DivisionCard3D from "@/components/DivisionCard3D";
+import PhotoMarquee from "@/components/PhotoMarquee";
 import ReviewsSection from "@/components/ReviewsSection";
 import TiltCard from "@/components/TiltCard";
 import WorldMap from "@/components/WorldMap";
@@ -32,43 +34,60 @@ export default function Home() {
   return (
     <>
       {/* HERO */}
-      <section className="relative overflow-hidden px-6 pb-10 pt-10 md:pt-16">
-        <div className="grid-floor" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-6 lg:grid-cols-[1.05fr_1fr]">
-          <div className="relative z-10">
-            <p className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-[0.25em] text-gold-deep shadow-sm">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" /> Kaduwela, Sri Lanka
-            </p>
-            <h1 className="mt-6 text-5xl font-bold leading-[1.04] text-navy md:text-7xl">
-              Denula
-              <br />
-              <span className="text-gradient">International</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-lg text-slate-600">
-              Vehicles &amp; heavy machinery, gems &amp; jewellery, travels, real estate, road &amp; building construction
-              and import — six divisions, one trusted company.
-            </p>
-            <div className="mt-9 flex flex-wrap gap-4">
-              <Link href="/appointments" className="btn-3d">Book an appointment</Link>
-              <Link href="/contact" className="btn-3d btn-gold">Send an enquiry</Link>
+      <section className="px-3 pt-4">
+        <div className="relative mx-auto max-w-[96rem] overflow-hidden rounded-[2.25rem] bg-navy shadow-[0_60px_120px_-50px_rgba(11,27,63,0.9)]">
+          <HeroBackground />
+          <div className="relative mx-auto grid min-h-[640px] max-w-7xl items-center gap-6 px-6 py-14 md:px-10 lg:min-h-[720px] lg:grid-cols-[1.1fr_1fr]">
+            <div className="relative z-10 text-white">
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.25em] text-gold-soft backdrop-blur-md">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" /> Kaduwela · Sri Lanka · Worldwide
+              </p>
+              <h1 className="mt-6 text-5xl font-bold leading-[1.02] drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)] md:text-7xl xl:text-8xl">
+                Denula
+                <br />
+                <span className="bg-gradient-to-r from-[#ffe2a3] via-gold to-[#f472b6] bg-clip-text text-transparent">International</span>
+              </h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/85 md:text-xl">
+                Vehicles &amp; spare parts, gems, construction of buildings &amp; roads, real estate, heavy vehicle hire &amp;
+                transport, and inbound &amp; outbound tours - one trusted group of companies.
+              </p>
+              <div className="mt-9 flex flex-wrap gap-4">
+                <Link href="/appointments" className="btn-3d btn-gold !px-6 !py-3.5 text-base">Book an appointment</Link>
+                <Link href="/contact" className="btn-3d !px-6 !py-3.5 text-base">Send an enquiry</Link>
+              </div>
+
+              {/* quick links to every division */}
+              <div className="mt-10 grid max-w-xl grid-cols-3 gap-1 rounded-2xl border border-white/15 bg-white/10 p-2 backdrop-blur-xl">
+                {DIVISIONS.map((d) => (
+                  <Link key={d.href} href={d.href} className="flex items-center justify-center gap-2 rounded-xl px-2 py-2.5 text-sm font-medium text-white transition hover:bg-white/20">
+                    <span>{d.icon}</span> {d.short}
+                  </Link>
+                ))}
+              </div>
+
+              {/* trust stats */}
+              <dl className="mt-8 flex max-w-xl flex-wrap gap-x-8 gap-y-3 text-white">
+                {[
+                  ["6", "Services"],
+                  ["4", "Group companies"],
+                  ["Mon–Sat", "9 am – 5 pm"],
+                  ["24/7", "Online assistant"],
+                ].map(([value, label]) => (
+                  <div key={label}>
+                    <dt className="font-display text-2xl font-bold text-gold">{value}</dt>
+                    <dd className="text-xs uppercase tracking-wider text-white/60">{label}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
 
-            {/* quick links to every division */}
-            <div className="glass mt-10 grid max-w-xl grid-cols-3 gap-1 rounded-2xl p-2">
-              {DIVISIONS.map((d) => (
-                <Link key={d.href} href={d.href} className="flex items-center justify-center gap-2 rounded-xl px-2 py-2.5 text-sm font-medium text-navy transition hover:bg-sky">
-                  <span>{d.icon}</span> {d.short}
-                </Link>
-              ))}
+            <div className="relative h-[420px] md:h-[560px]">
+              <div className="absolute inset-16 rounded-full bg-blue/30 blur-3xl" />
+              <Hero3D />
+              <FloatingChip className="left-0 top-16" icon="🚜" title="Heavy machines" text="Excavators · loaders" />
+              <FloatingChip className="bottom-24 left-6" icon="✈️" title="Tours" text="Inbound · Outbound" delay="-2s" />
+              <FloatingChip className="right-0 top-1/2" icon="💎" title="Gem export" text="Worldwide network" delay="-4s" />
             </div>
-          </div>
-
-          <div className="relative h-[440px] md:h-[580px]">
-            <div className="absolute inset-12 rounded-full bg-gradient-to-br from-sky to-gold-soft blur-2xl" />
-            <Hero3D />
-            <FloatingChip className="left-0 top-16" icon="🚜" title="Heavy machines" text="Excavators · loaders" />
-            <FloatingChip className="bottom-24 left-6" icon="✈️" title="Visa approved" text="Travels division" delay="-2s" />
-            <FloatingChip className="right-0 top-1/2" icon="💎" title="Blue sapphire" text="Mined in Sri Lanka" delay="-4s" />
           </div>
         </div>
       </section>
@@ -82,7 +101,7 @@ export default function Home() {
 
       {/* DIVISIONS */}
       <Section className="mt-28">
-        <SectionTitle eyebrow="What we do" title={<>Six divisions, <span className="text-gradient">one company</span></>} />
+        <SectionTitle eyebrow="What we do" title={<>Six services, <span className="text-gradient">one trusted group</span></>} />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {DIVISIONS.map((d, i) => (
             <DivisionCard3D key={d.href} division={d} index={i} />
@@ -90,7 +109,12 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* CUSTOMER REVIEWS */}
+      {/* MOVING PHOTOS - customers and staff */}
+      <Suspense fallback={<div className="mt-28 h-[600px] animate-pulse bg-slate-200/40" />}>
+        <PhotoMarquee />
+      </Suspense>
+
+      {/* CUSTOMER REVIEWS (moving) */}
       <Suspense fallback={<div className="mx-auto mt-28 h-80 max-w-7xl animate-pulse rounded-3xl bg-slate-200/60" />}>
         <ReviewsSection />
       </Suspense>
