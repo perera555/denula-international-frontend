@@ -1,8 +1,5 @@
-import { DENULA_SINCE, getJson, getList } from "./api";
+import { getJson, getList } from "./api";
 import type { Story } from "./types";
-
-// Only Denula's own reviews and stories (see DENULA_SINCE in lib/api.ts)
-const DENULA_LAUNCH = DENULA_SINCE;
 
 export type Review = {
   id: string;
@@ -38,12 +35,12 @@ function summarise(reviews: Review[]): ReviewSummary {
 
 export async function getDenulaReviews(limit: number): Promise<{ reviews: Review[]; summary: ReviewSummary; samples: boolean }> {
   const result = await getJson<{ data: Review[] }>("/api/reviews?pageSize=100&sort=newest");
-  const real = (result?.data ?? []).filter((r) => r.createdAt >= DENULA_LAUNCH);
+  const real = result?.data ?? [];
   const list = real.length > 0 ? real : SAMPLE_REVIEWS;
   return { reviews: list.slice(0, limit), summary: summarise(list), samples: real.length == 0 };
 }
 
 export async function getDenulaStories(): Promise<Story[]> {
   const { data } = await getList<Story & { publishedAt?: string | null; createdAt?: string }>("/api/success-stories?pageSize=60");
-  return data.filter((s) => (s.publishedAt ?? s.createdAt ?? "") >= DENULA_LAUNCH);
+  return data;
 }

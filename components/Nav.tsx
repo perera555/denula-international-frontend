@@ -19,6 +19,8 @@ const SERVICE_LINKS = [...DIVISIONS.map((d) => ({ href: d.href, icon: d.icon, la
 
 // the separate admin app (denula-international-admin)
 const ADMIN_URL = process.env.NEXT_PUBLIC_ADMIN_URL ?? "https://denula-international-admin.vercel.app";
+// Public "Admin Portal" buttons always open the admin login form
+const ADMIN_LOGIN_URL = `${ADMIN_URL.replace(/\/$/, "")}/?signin`;
 
 export type Me = { firstName: string; lastName: string; email: string; role: string; photoUrl: string | null };
 export const isStaff = (role?: string) => role == "ADMIN" || role == "STAFF" || role == "FINANCE";
@@ -89,7 +91,7 @@ export default function Nav() {
         <Link href="/" className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/denula-logo.png" alt="Denula International logo" width={44} height={44} className="h-12 w-12 rounded-xl bg-white p-0.5 shadow-[0_6px_18px_-6px_rgba(212,160,58,0.9)] ring-2 ring-gold/60" />
-          <span className="leading-tight xl:hidden 2xl:block">
+          <span className="leading-tight">
             <span className="block font-display text-lg font-bold tracking-[0.12em] text-white">DENULA</span>
             <span className="block text-[10px] font-semibold uppercase tracking-[0.32em] text-gold">International</span>
           </span>
@@ -165,9 +167,12 @@ export default function Nav() {
               <Link href="/login" className="hidden whitespace-nowrap rounded-xl border border-white/25 px-3 py-1.5 text-[13px] font-semibold text-white transition hover:border-gold hover:text-gold sm:block">
                 Sign in
               </Link>
+              <Link href="/register" className="hidden whitespace-nowrap rounded-xl bg-white px-3 py-1.5 text-[13px] font-semibold text-navy transition hover:bg-gold sm:block">
+                Create account
+              </Link>
             </>
           )}
-          <a href={ADMIN_URL} className="btn-3d btn-gold hidden !px-3 !py-2 text-[13px] sm:inline-flex" title="Staff and administrator login">
+          <a href={ADMIN_LOGIN_URL} className="btn-3d btn-gold hidden !px-3 !py-2 text-[13px] sm:inline-flex" title="Staff and administrator login">
             🔐 Admin
           </a>
           <button aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)} className="rounded-xl p-2 text-white hover:bg-white/10 xl:hidden">
@@ -181,7 +186,7 @@ export default function Nav() {
 
       {open && (
         <div className="glass slide-in mx-auto mt-2 max-w-7xl rounded-2xl p-3 xl:hidden">
-          <a href={ADMIN_URL} className="mb-2 block rounded-xl bg-gold px-3 py-2.5 text-center text-sm font-semibold text-navy">🔐 Admin Portal</a>
+          <a href={ADMIN_LOGIN_URL} className="mb-2 block rounded-xl bg-gold px-3 py-2.5 text-center text-sm font-semibold text-navy">🔐 Admin Portal</a>
           <div className="grid grid-cols-3 gap-1">
             {MAIN.map((link) => (
               <Link key={link.href} href={link.href} className={`rounded-xl px-3 py-2 text-center text-sm font-semibold hover:bg-slate-100 ${isActive(link.href) ? "text-blue" : ""}`}>
@@ -197,9 +202,14 @@ export default function Nav() {
             ))}
           </div>
           {!me && (
-            <Link href="/login" className="mt-2 block rounded-xl bg-slate-100 px-3 py-2.5 text-center text-sm font-semibold">
-              Sign in
-            </Link>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <Link href="/login" className="block rounded-xl bg-slate-100 px-3 py-2.5 text-center text-sm font-semibold">
+                Sign in
+              </Link>
+              <Link href="/register" className="block rounded-xl bg-blue px-3 py-2.5 text-center text-sm font-semibold text-white">
+                Create account
+              </Link>
+            </div>
           )}
         </div>
       )}

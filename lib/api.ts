@@ -1,16 +1,8 @@
 import { cacheLife } from "next/cache";
 
-const BACKEND_URL = (process.env.BACKEND_URL ?? "http://localhost:3100").replace(/\/$/, "");
-
-// Denula's start date. Records created before it are not shown anywhere on
-// the website, so data from another company sharing a database (Gazelle Key
-// Travels) never appears. With Denula's own database this changes nothing.
-export const DENULA_SINCE = "2026-11-30";
-
-const isDenula = (item: unknown) => {
-  const created = (item as { createdAt?: unknown })?.createdAt;
-  return typeof created != "string" || created >= DENULA_SINCE;
-};
+// Denula's own backend (port 3200 locally). Denula has its own database, so
+// everything it returns is Denula data.
+const BACKEND_URL = (process.env.BACKEND_URL ?? "http://localhost:3200").replace(/\/$/, "");
 
 export type Pagination = {
   pageNumber: number;
@@ -48,7 +40,7 @@ export async function getList<T>(path: string): Promise<ListResult<T>> {
       return { data: [], ok: false };
     }
     const body = await response.json();
-    return { data: ((body.data ?? []) as T[]).filter(isDenula), pagination: body.pagination, ok: true };
+    return { data: (body.data ?? []) as T[], pagination: body.pagination, ok: true };
   } catch {
     return { data: [], ok: false };
   }

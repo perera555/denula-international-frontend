@@ -9,7 +9,7 @@ export type { InlineAd, SlideAd, TopbarAd } from "./ad-defaults";
 async function getContent(key: string): Promise<Record<string, unknown> | null> {
   "use cache";
   cacheLife("minutes");
-  const backend = (process.env.BACKEND_URL ?? "http://localhost:3100").replace(/\/$/, "");
+  const backend = (process.env.BACKEND_URL ?? "http://localhost:3200").replace(/\/$/, "");
   try {
     const response = await fetch(`${backend}/api/content/${key}`, { signal: AbortSignal.timeout(6000) });
     if (!response.ok) return null;
