@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PrintButton from "@/components/PrintButton";
 import { Marked } from "@/components/LegalText";
-import { COMPANY_LEGAL, orPending } from "@/lib/company";
-import { LICENCES } from "@/lib/compliance";
+import { orPending } from "@/lib/company";
+import { getCompanyLegal, getLicences } from "@/lib/legal-live";
 
 export const metadata: Metadata = {
   title: "Licences, Registrations & Certifications",
@@ -11,7 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/legal/licences" },
 };
 
-export default function LicencesPage() {
+export default async function LicencesPage() {
+  const [COMPANY_LEGAL, LICENCES] = await Promise.all([getCompanyLegal(), getLicences()]);
   return (
     <div className="mx-auto max-w-5xl px-5 pb-10 pt-10">
       <nav aria-label="Breadcrumb" className="mb-6 text-sm text-slate-500 print:hidden">

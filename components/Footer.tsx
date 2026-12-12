@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { COMPANY, COMPANY_LEGAL, DIVISIONS, orPending, telLink } from "@/lib/company";
+import { COMPANY, DIVISIONS, orPending, telLink } from "@/lib/company";
+import { getCompanyLegal } from "@/lib/legal-live";
 import { CookiePreferencesButton } from "./CookieConsent";
 import CurrentYear from "./CurrentYear";
 
@@ -52,7 +53,8 @@ const COLUMNS = [
   },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  const COMPANY_LEGAL = await getCompanyLegal();
   return (
     <footer className="relative mt-28 overflow-hidden bg-navy text-white print:hidden">
       <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-blue/30 blur-3xl" />

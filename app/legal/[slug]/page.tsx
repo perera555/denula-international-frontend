@@ -3,19 +3,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LegalBlocks } from "@/components/LegalText";
 import PrintButton from "@/components/PrintButton";
-import { COMPANY_LEGAL, SITE_URL } from "@/lib/company";
-import { LEGAL_DOCS, LEGAL_META, docMeta, legalDoc } from "@/lib/legal";
+import { SITE_URL } from "@/lib/company";
+import { LEGAL_DOCS } from "@/lib/legal";
+import { getCompanyLegal, getLiveDoc } from "@/lib/legal-live";
 
 export function generateStaticParams() {
   return LEGAL_DOCS.map((doc) => ({ slug: doc.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/legal/[slug]">): Promise<Metadata> {
-  const doc = legalDoc((await params).slug);
+  const [doc, company] = await Promise.all([getLiveDoc((await params).slug), getCompanyLegal()]);
   if (!doc) return {};
   return {
     title: doc.title,
-    description: `${doc.summary} ${COMPANY_LEGAL.registeredName}.`,
+    description: `${doc.summary} ${company.registeredName}.`,
     alternates: { canonical: `/legal/${doc.slug}` },
   };
 }
@@ -24,9 +25,9 @@ const formatDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export default async function LegalDocPage({ params }: PageProps<"/legal/[slug]">) {
-  const doc = legalDoc((await params).slug);
+  const [doc, company] = await Promise.all([getLiveDoc((await params).slug), getCompanyLegal()]);
   if (!doc) notFound();
-  const meta = docMeta(doc);
+  const meta = doc;
   const related = LEGAL_DOCS.filter((d) => d.group == doc.group && d.slug != doc.slug);
 
   const breadcrumbs = {
@@ -50,7 +51,7 @@ export default async function LegalDocPage({ params }: PageProps<"/legal/[slug]"
       </nav>
 
       <header className="border-b-2 border-gold/70 pb-6">
-        <p className="text-xs font-bold uppercase tracking-[0.3em] text-gold-deep">{COMPANY_LEGAL.registeredName}</p>
+        <p className="text-xs font-bold uppercase tracking-[0.3em] text-gold-deep">{company.registeredName}</p>
         <h1 className="mt-2 font-display text-4xl font-semibold text-navy md:text-5xl">{doc.title}</h1>
         <p className="mt-3 text-lg text-slate-600">{doc.summary}</p>
 
@@ -69,7 +70,7 @@ export default async function LegalDocPage({ params }: PageProps<"/legal/[slug]"
           </div>
           <div className="rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200">
             <dt className="text-xs uppercase tracking-wider text-slate-500">Status</dt>
-            <dd className={`font-semibold ${LEGAL_META.status == "Draft" ? "text-amber-700" : "text-emerald-700"}`}>{LEGAL_META.status}</dd>
+            <dd className={`font-semibold ${doc.status == "Draft" ? "text-amber-700" : "text-emerald-700"}`}>{doc.status}</dd>
           </div>
         </dl>
 
@@ -79,7 +80,7 @@ export default async function LegalDocPage({ params }: PageProps<"/legal/[slug]"
         </div>
       </header>
 
-      {LEGAL_META.status == "Draft" && (
+      {doc.status == "Draft" && (
         <div role="note" className="mt-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <strong>Draft for review.</strong> This document has not yet been approved by Denula International&apos;s management and legal
           advisers. Sections marked &quot;Requires management approval&quot; and text highlighted in yellow are proposals or missing details,
@@ -107,7 +108,7 @@ export default async function LegalDocPage({ params }: PageProps<"/legal/[slug]"
       </div>
 
       <footer className="mt-12 border-t border-slate-200 pt-5 text-xs text-slate-500">
-        {COMPANY_LEGAL.registeredName} · {doc.title} · Version {meta.version} · Last updated {formatDate(meta.lastUpdated)} ·{" "}
+        {company.registeredName} · {doc.title} · Version {meta.version} · Last updated {formatDate(meta.lastUpdated)} ·{" "}
         {SITE_URL.replace(/^https?:\/\//, "")}/legal/{doc.slug}
       </footer>
 

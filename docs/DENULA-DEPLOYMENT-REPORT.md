@@ -79,14 +79,29 @@ In development mode the first visit to each page compiles it, which can take sev
 
 Changes are committed and pushed to the `main` branch of the website and admin repositories; Vercel builds and deploys `main` automatically. Keep the backend running while Vercel builds the website (pages are pre-built with live data).
 
-## 7. Remaining work (recommended next steps)
+## 7. Admin: Legal & compliance (Phase 11) — done
+
+Admin portal → **Website → Legal & compliance**. Visible to admins, and to other staff only if they are given the new `legal:edit` permission (content editors cannot change legal text).
+
+| Screen | What it does |
+|---|---|
+| Reminders | Expired / expiring (60 days) licences, verified licences without a certificate, missing company details, unpublished drafts, documents with "[To be confirmed]" text or not yet approved, checklist items; link to Enquiries for complaints |
+| Company details | Registration number, registered address, TIN, VAT, privacy contact … Shown in the footer and legal pages. Empty = "To be provided by management" |
+| Policies & documents | Edit any of the 21 documents: title, summary, version, last-updated and effective dates, sections. Save draft (private) → Publish (live) → Withdraw (website returns to the built-in text). Version history with "load into editor" |
+| Licences | Licence register with private certificate upload (PDF/JPG/PNG/WEBP, 10 MB, content checked). Website lists a licence only when Verified + checked date + certificate + "Show on website" + not expired |
+| Regulatory checklist | The 20 requirements, with status and notes from the lawyer (private) |
+
+Safeguards: a document can be marked **Approved** only with an "approved by" name, an effective date, no "[To be confirmed]" text and no open "note for approval"; until then the website labels it Draft. Certificates and drafts are never visible to visitors; uploads and certificate views are audit-logged. No database migration was needed (uses the existing site-content store, keys `legal.*`).
+
+Tested (temporary test accounts, removed afterwards): admin can save/publish/upload/open (200); staff without `legal:edit` refused (403/404); visitors see only published items, never drafts or certificates (404/401); fake PDF and `../` path rejected (400); the website showed the published text, version, registration number and licence within the cache period (a few minutes).
+
+## 8. Remaining work (recommended next steps)
 
 | Priority | Work | Estimate |
 |---|---|---|
 | High | Lawyer review of the 23 PDFs; management decisions listed in the Legal & Compliance report | company |
 | High | Rate limiting on sign-in, sign-up and forms (backend) | ~2 h |
 | High | Confirm or change the "work visas" advert (SLBFE licence question) | company |
-| Medium | **Admin management (Phase 11):** edit company details, policies (versions, effective dates, publish / unpublish), licence records with certificate upload, complaints view, compliance reminders — needs new backend tables and admin screens, with audit log | 1–2 days |
 | Medium | Record cookie consent and accepted policy versions against customer accounts (backend table) | ~3 h |
 | Medium | Password reset by email | ~3 h |
 | Medium | Gallery speed: one combined request instead of 12 | ~1 h |

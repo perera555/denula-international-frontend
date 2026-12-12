@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { COMPANY_LEGAL, orPending } from "@/lib/company";
+import { orPending } from "@/lib/company";
+import { getCompanyLegal } from "@/lib/legal-live";
 import { LEGAL_DOCS, LEGAL_GROUPS, LEGAL_META } from "@/lib/legal";
 import { Marked } from "@/components/LegalText";
 
@@ -15,7 +16,8 @@ const COMPLIANCE_PAGES = [
   { href: "/legal/regulatory-information", title: "Regulatory Information", summary: "The laws and authorities relevant to our services." },
 ];
 
-export default function LegalIndexPage() {
+export default async function LegalIndexPage() {
+  const COMPANY_LEGAL = await getCompanyLegal();
   return (
     <div className="mx-auto max-w-6xl px-5 pb-10 pt-10">
       <p className="text-xs font-bold uppercase tracking-[0.3em] text-gold-deep">{COMPANY_LEGAL.registeredName}</p>
