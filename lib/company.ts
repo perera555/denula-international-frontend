@@ -28,6 +28,34 @@ export const COMPANY = {
 
 export const telLink = (phone: string) => `tel:${phone.replace(/\s+/g, "")}`;
 
+// Legal and registration details, used by the legal pages, the footer and the
+// search-engine data. null = not supplied yet: the site shows
+// "To be provided by management" instead. Never fill a field with a value
+// that has not been checked against the official document.
+export const COMPANY_LEGAL = {
+  registeredName: "Denula International (Pvt) Ltd",
+  registrationNumber: null as string | null, // Registrar of Companies, e.g. "PV 000000"
+  incorporationCountry: "Sri Lanka",
+  registeredAddress: null as string | null, // address on the certificate of incorporation
+  operatingAddress: COMPANY.address,
+  telephone: COMPANY.phones[0],
+  officialEmail: COMPANY.emails[0],
+  supportEmail: null as string | null, // a customer-support mailbox, if different
+  privacyContact: null as string | null, // person or mailbox for data-protection requests
+  websiteDomain: COMPANY.website,
+  taxIdentificationNumber: null as string | null, // Inland Revenue TIN
+  vatRegistrationNumber: null as string | null, // only if VAT-registered
+  directors: COMPANY.directors.map((d) => `${d.name} (${d.title})`),
+  // social media pages (none confirmed yet): { label: "Facebook", url: "https://..." }
+  social: [] as { label: string; url: string }[],
+};
+
+export const PENDING = "To be provided by management";
+export const orPending = (value: string | null | undefined) => (value && value.trim() ? value : PENDING);
+
+// Public address of the website, for links in search-engine data and the sitemap
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://denula-international-web.vercel.app").replace(/\/$/, "");
+
 // The service pages. `division` is the backend Division used for enquiries
 // and appointments.
 export const DIVISIONS = [

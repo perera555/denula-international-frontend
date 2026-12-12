@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { DIVISIONS as COMPANY_DIVISIONS } from "@/lib/company";
@@ -123,6 +124,10 @@ export default function EnquiryForm() {
         </button>
         {status.kind == "error" && <p className="text-sm text-red-300">{status.text}</p>}
       </div>
+      <p className="text-xs opacity-70 md:col-span-2">
+        We use your details only to answer your enquiry, as explained in our{" "}
+        <Link href="/legal/privacy-policy" className="font-semibold underline">Privacy Policy</Link>.
+      </p>
     </form>
   );
 }

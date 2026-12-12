@@ -294,6 +294,10 @@ export default function AppointmentForm() {
           {busy ? "Booking…" : "Book appointment"}
         </button>
         <p className="text-center text-xs text-slate-500">Monday – Saturday, 9:00 am – 5:00 pm</p>
+        <p className="text-center text-xs text-slate-500">
+          We use your details only to arrange your appointment, as explained in our{" "}
+          <Link href="/legal/privacy-policy" className="font-semibold text-blue hover:underline">Privacy Policy</Link>.
+        </p>
       </div>
     </form>
   );

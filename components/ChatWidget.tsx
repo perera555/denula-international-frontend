@@ -8,7 +8,7 @@ type Message = { role: "user" | "assistant"; content: string };
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
-    { role: "assistant", content: "Hello! I'm Denula's assistant. Ask me about tours, visas, jobs abroad, gems or vehicles." },
+    { role: "assistant", content: "Hello! I'm Denula's assistant. Ask me about imports, gems, construction, real estate, tours or transport." },
   ]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);

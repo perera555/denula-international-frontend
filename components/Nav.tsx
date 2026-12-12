@@ -81,7 +81,7 @@ export default function Nav() {
   const isActive = (href: string) => (href == "/" ? pathname == "/" : pathname.startsWith(href));
 
   return (
-    <header className="sticky top-0 z-50">
+    <header className="sticky top-0 z-50 print:hidden">
       <nav
         className={`relative border-b-2 border-gold/80 bg-gradient-to-r from-navy via-[#122a63] to-navy text-white transition-shadow duration-300 ${
           scrolled ? "shadow-[0_14px_34px_-14px_rgba(11,27,63,0.85)]" : ""
@@ -172,7 +172,7 @@ export default function Nav() {
               </Link>
             </>
           )}
-          <a href={ADMIN_LOGIN_URL} className="btn-3d btn-gold hidden !px-3 !py-2 text-[13px] sm:inline-flex" title="Staff and administrator login">
+          <a href={ADMIN_LOGIN_URL} className="btn-3d btn-gold hidden whitespace-nowrap !px-3 !py-2 text-[13px] sm:inline-flex" title="Staff and administrator login">
             🔐 Admin
           </a>
           <button aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)} className="rounded-xl p-2 text-white hover:bg-white/10 xl:hidden">

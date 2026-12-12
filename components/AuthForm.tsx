@@ -104,8 +104,19 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         label={mode == "register" ? "Password (at least 8 characters)" : "Password"}
       />
       <div className="space-y-2 text-sm text-slate-600">
+        {mode == "register" && (
+          <label className="flex items-start gap-2">
+            <input type="checkbox" name="acceptTerms" required className="mt-0.5 h-4 w-4 accent-[var(--blue)]" />
+            <span>
+              I agree to the{" "}
+              <Link href="/legal/terms-and-conditions" target="_blank" className="font-semibold text-blue hover:underline">Terms and Conditions</Link>,{" "}
+              <Link href="/legal/account-terms" target="_blank" className="font-semibold text-blue hover:underline">Account Registration Terms</Link> and{" "}
+              <Link href="/legal/privacy-policy" target="_blank" className="font-semibold text-blue hover:underline">Privacy Policy</Link>.
+            </span>
+          </label>
+        )}
         <label className="flex items-center gap-2">
-          <input type="checkbox" name="remember" defaultChecked className="h-4 w-4 accent-[var(--blue)]" /> Remember me (stay signed in for 30 days)
+          <input type="checkbox" name="remember" className="h-4 w-4 accent-[var(--blue)]" /> Remember me (stay signed in for 30 days)
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={rememberEmail} onChange={(e) => setRememberEmail(e.target.checked)} className="h-4 w-4 accent-[var(--blue)]" />

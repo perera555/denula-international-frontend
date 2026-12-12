@@ -99,7 +99,8 @@ export default function Home() {
         </Suspense>
       </Section>
 
-      {/* DIVISIONS */}
+      {/* DIVISIONS (footer "Our services" links here) */}
+      <div id="services" className="scroll-mt-28" aria-hidden />
       <Section className="mt-28">
         <SectionTitle eyebrow="What we do" title={<>Six services, <span className="text-gradient">one trusted group</span></>} />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

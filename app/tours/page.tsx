@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { InlineAds } from "@/components/Ads";
 import DivisionServices from "@/components/DivisionServices";
 import GridSkeleton from "@/components/Skeleton";
+import VisaNotice from "@/components/VisaNotice";
 import { EmptyState, Grid, ListingCard, PageHeader, Section, SectionTitle, enquireHref } from "@/components/ui";
 import { getList } from "@/lib/api";
 import { divisionBySlug } from "@/lib/company";
@@ -62,6 +63,7 @@ export default function ToursPage() {
       </PageHeader>
       <Section>
         <DivisionServices division={division} details={DETAILS} />
+        <VisaNotice className="mt-8" />
       </Section>
       <Suspense fallback={<Section className="mt-20"><GridSkeleton /></Section>}>
         <Tours type="OUTBOUND" title="Outbound tours" />
