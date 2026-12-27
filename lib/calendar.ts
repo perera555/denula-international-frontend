@@ -31,3 +31,44 @@ export function googleCalendarLink(a: { subject: string; reference: string; star
   });
   return `https://calendar.google.com/calendar/render?${query}`;
 }
+
+// Next open days (Monday - Saturday) as YYYY-MM-DD in Sri Lanka time
+export function upcomingDays(count = 30) {
+  const days: { value: string; day: string; date: string; month: string }[] = [];
+  const cursor = new Date();
+  while (days.length < count) {
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit", weekday: "short" }).formatToParts(cursor);
+    const get = (type: string) => parts.find((p) => p.type == type)!.value;
+    if (get("weekday") != "Sun") {
+      days.push({
+        value: `${get("year")}-${get("month")}-${get("day")}`,
+        day: get("weekday"),
+        date: String(Number(get("day"))),
+        month: cursor.toLocaleDateString("en-GB", { timeZone: TIME_ZONE, month: "short" }),
+      });
+    }
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return days;
+}
+
+// Free start times from the backend. Throws when they can't be loaded - never
+// guess, or visitors would pick times that are already taken.
+export async function fetchSlots(division: string, day: string): Promise<string[]> {
+  const response = await fetch(`/api/appointments/slots?division=${division}&date=${day}`);
+  const body = await response.json().catch(() => null);
+  if (!response.ok || !Array.isArray(body?.data?.slots)) {
+    throw new Error("We couldn't load the free times. Please try again.");
+  }
+  return body.data.slots;
+}
+
+// What customers see for each appointment status
+export const APPOINTMENT_STATUS: Record<string, string> = {
+  REQUESTED: "Pending",
+  CONFIRMED: "Approved",
+  REJECTED: "Rejected",
+  CANCELLED: "Cancelled",
+  COMPLETED: "Completed",
+  NO_SHOW: "Missed",
+};

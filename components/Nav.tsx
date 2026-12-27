@@ -22,7 +22,7 @@ const ADMIN_URL = process.env.NEXT_PUBLIC_ADMIN_URL ?? "https://denula-internati
 // Public "Admin Portal" buttons always open the admin login form
 const ADMIN_LOGIN_URL = `${ADMIN_URL.replace(/\/$/, "")}/?signin`;
 
-export type Me = { firstName: string; lastName: string; email: string; role: string; photoUrl: string | null };
+export type Me = { firstName: string; lastName: string; email: string; role: string; photoUrl: string | null; googleLinked?: boolean };
 export const isStaff = (role?: string) => role == "ADMIN" || role == "STAFF" || role == "FINANCE";
 
 export function Avatar({ me, size = 36 }: { me: Pick<Me, "firstName" | "lastName" | "photoUrl">; size?: number }) {

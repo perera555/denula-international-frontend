@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import AppointmentActions from "./AppointmentActions";
 import MemberCard from "./MemberCard";
+import MemberGifts, { type Gift } from "./MemberGifts";
 import { Avatar, type Me } from "./Nav";
-import { formatDateTime, googleCalendarLink } from "@/lib/calendar";
+import { APPOINTMENT_STATUS, formatDateTime, googleCalendarLink } from "@/lib/calendar";
 import { DIVISIONS } from "@/lib/company";
 import { date, label } from "@/lib/format";
 
-type Membership = { cardNumber: string; tier: string; pointsBalance: number; lifetimePoints: number } | null;
+type Membership = { cardNumber: string; tier: string; pointsBalance: number; lifetimePoints: number; gifts?: Gift[]; earning?: { perPoint: Record<string, number> } } | null;
 type Row = {
   id: string;
   reference?: string;
@@ -20,6 +22,8 @@ type Row = {
   startAt?: string;
   endAt?: string;
   mode?: string;
+  place?: string;
+  cancelReason?: string | null;
 };
 
 const TABS = [
@@ -33,6 +37,7 @@ const STATUS_COLOURS: Record<string, string> = {
   CONFIRMED: "bg-emerald-100 text-emerald-800",
   COMPLETED: "bg-slate-100 text-slate-600",
   CANCELLED: "bg-red-100 text-red-700",
+  REJECTED: "bg-red-100 text-red-700",
   NO_SHOW: "bg-red-100 text-red-700",
 };
 
@@ -47,6 +52,8 @@ export default function AccountView() {
   const [membership, setMembership] = useState<Membership>(null);
   const [tab, setTab] = useState("appointments");
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
   const [photoMessage, setPhotoMessage] = useState<string | null>(null);
 
   const loadMe = useCallback(() => {
@@ -56,13 +63,17 @@ export default function AccountView() {
       .catch(() => setMe(null));
   }, []);
 
-  useEffect(() => {
-    loadMe();
+  const loadMembership = useCallback(() => {
     fetch("/api/me/membership")
       .then((response) => (response.ok ? response.json() : null))
       .then((body) => setMembership(body?.data ?? null))
       .catch(() => {});
-  }, [loadMe]);
+  }, []);
+
+  useEffect(() => {
+    loadMe();
+    loadMembership();
+  }, [loadMe, loadMembership]);
 
   useEffect(() => {
     if (!me) return;
@@ -71,7 +82,7 @@ export default function AccountView() {
       .then((response) => (response.ok ? response.json() : { data: [] }))
       .then((body) => setRows(body.data ?? []))
       .catch(() => setRows([]));
-  }, [tab, me]);
+  }, [tab, me, reload]);
 
   async function uploadPhoto(file: File | undefined) {
     if (!file) return;
@@ -139,7 +150,8 @@ export default function AccountView() {
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.3em] text-gold-deep">My account</p>
             <h1 className="mt-1 text-3xl font-semibold text-navy">{me.firstName} {me.lastName}</h1>
-            <p className="text-slate-600">{me.email}</p>
+            <p className="break-all text-slate-600">{me.email}</p>
+            {me.googleLinked && <p className="mt-1 inline-block rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-semibold text-emerald-800">✓ Google account linked</p>}
             <p className="mt-1 text-xs text-slate-500">
               {photoMessage ?? "Tap 📷 to add a profile picture (JPG, PNG or WEBP, up to 5 MB)."}
               {me.photoUrl && !photoMessage && (
@@ -167,6 +179,14 @@ export default function AccountView() {
               Lifetime points: <b className="text-navy">{membership.lifetimePoints.toLocaleString()}</b>
             </p>
           )}
+          {membership?.gifts && (
+            <MemberGifts
+              gifts={membership.gifts}
+              lifetimePoints={membership.lifetimePoints}
+              rupeesPerPoint={membership.earning?.perPoint.LKR ?? 100}
+              onChanged={loadMembership}
+            />
+          )}
         </div>
 
         <div className="glass rounded-3xl p-6">
@@ -174,7 +194,10 @@ export default function AccountView() {
             {TABS.map((item) => (
               <button
                 key={item.key}
-                onClick={() => setTab(item.key)}
+                onClick={() => {
+                  setTab(item.key);
+                  setNotice(null);
+                }}
                 className={`rounded-full px-4 py-2 text-sm transition ${
                   tab == item.key ? "bg-blue font-semibold text-white shadow-[0_4px_0_#12307f]" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                 }`}
@@ -184,6 +207,7 @@ export default function AccountView() {
             ))}
           </div>
           <div className="mt-6">
+            {notice && <p role="status" className="mb-4 rounded-2xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
             {rows == null ? (
               <div className="h-32 animate-pulse rounded-2xl bg-slate-100" />
             ) : rows.length == 0 ? (
@@ -220,9 +244,9 @@ export default function AccountView() {
                     </div>
                     <div className="flex items-center gap-2">
                       {row.status && (
-                        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${STATUS_COLOURS[row.status] ?? "bg-gold-soft text-gold-deep"}`}>{label(row.status)}</span>
+                        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${STATUS_COLOURS[row.status] ?? "bg-gold-soft text-gold-deep"}`}>{(row.startAt && APPOINTMENT_STATUS[row.status]) || label(row.status)}</span>
                       )}
-                      {row.startAt && row.endAt && row.status != "CANCELLED" && (
+                      {row.startAt && row.endAt && row.status == "CONFIRMED" && (
                         <a
                           href={googleCalendarLink({ subject: row.subject ?? "Appointment", reference: row.reference ?? "", startAt: row.startAt, endAt: row.endAt, mode: row.mode })}
                           target="_blank"
@@ -233,6 +257,20 @@ export default function AccountView() {
                         </a>
                       )}
                     </div>
+                    {row.startAt && row.cancelReason && <p className="w-full text-sm text-slate-600">Reason: {row.cancelReason}</p>}
+                    {row.startAt && row.status == "CONFIRMED" && row.place && <p className="w-full break-words text-sm text-slate-600">📍 {row.place}</p>}
+                    {row.startAt && row.status && new Date(row.startAt) > new Date() && (
+                      <AppointmentActions
+                        id={row.id}
+                        division={row.division ?? ""}
+                        startAt={row.startAt}
+                        status={row.status}
+                        onChanged={(message) => {
+                          setNotice(message);
+                          setReload((n) => n + 1);
+                        }}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>
