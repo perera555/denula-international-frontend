@@ -85,6 +85,10 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   return (
     <form onSubmit={submit} className="glass space-y-4 rounded-3xl p-8">
+      {mode == "register" && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/denula-logo.png" alt="Denula International logo" width={80} height={80} className="mx-auto h-20 w-20 rounded-2xl bg-white p-1 shadow-[0_16px_40px_-15px_rgba(212,160,58,0.8)] ring-2 ring-gold/70" />
+      )}
       <GoogleButton next={next ?? (mode == "register" ? "/account?welcome=1" : "/account")} />
       {mode == "register" && (
         <p className="text-center text-xs text-slate-500">
