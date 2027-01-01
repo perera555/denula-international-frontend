@@ -11,7 +11,7 @@ export type Gift = {
   givenAt: string | null;
 };
 
-// Free gifts at 7,500 / 10,000 / 20,000 points (My account, under the card)
+// Apply for a gift card at 7,500 / 10,000 / 20,000 points (My account, under the card)
 export default function MemberGifts({ gifts, lifetimePoints, rupeesPerPoint, onChanged }: { gifts: Gift[]; lifetimePoints: number; rupeesPerPoint: number; onChanged: () => void }) {
   const [busy, setBusy] = useState<number | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -37,18 +37,18 @@ export default function MemberGifts({ gifts, lifetimePoints, rupeesPerPoint, onC
 
   return (
     <section className="glass mt-6 rounded-3xl p-6">
-      <h2 className="text-lg font-semibold text-navy">🎁 Free gifts</h2>
+      <h2 className="text-lg font-semibold text-navy">🎁 Gift cards</h2>
       <p className="mt-1 text-sm text-slate-600">
-        Every Rs. {rupeesPerPoint} you spend with Denula earns 1 point: tickets, tours, shop and more. Points are added when your payment is confirmed.
+        Every Rs. {rupeesPerPoint} you spend with Denula earns 1 point: air tickets, tours, the online shop and every other service. Points are added when your payment is confirmed.
       </p>
       <ul className="mt-4 space-y-4">
         {gifts.map((g) => (
           <li key={g.level}>
             <div className="flex items-center justify-between gap-3">
-              <p className="font-semibold text-navy">{g.level.toLocaleString("en")} points</p>
+              <p className="font-semibold text-navy">{g.level.toLocaleString("en")} points gift card</p>
               {g.status == "AVAILABLE" ? (
                 <button disabled={busy != null} onClick={() => ask(g.level)} className="rounded-full bg-gold px-4 py-1.5 text-sm font-semibold text-navy shadow-[0_3px_0_#7a5212] disabled:opacity-50">
-                  {busy == g.level ? "Sending…" : "Get my gift"}
+                  {busy == g.level ? "Sending…" : "Apply for gift card"}
                 </button>
               ) : (
                 <span className={`rounded-full px-3 py-1 text-xs font-semibold ${g.status == "GIVEN" ? "bg-emerald-100 text-emerald-800" : g.status == "REQUESTED" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
@@ -65,7 +65,7 @@ export default function MemberGifts({ gifts, lifetimePoints, rupeesPerPoint, onC
                 : g.status == "REQUESTED"
                   ? "Show your member card at our office to collect it."
                   : g.status == "AVAILABLE"
-                    ? "You've reached this level!"
+                    ? "You've reached this level! Apply now."
                     : `${g.pointsNeeded.toLocaleString("en")} more points to go`}
             </p>
           </li>

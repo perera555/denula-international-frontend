@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import PointsNote from "@/components/PointsNote";
 import GridSkeleton from "@/components/Skeleton";
 import { EmptyState, Grid, ListingCard, PageHeader, Section, SectionTitle, enquireHref } from "@/components/ui";
 import { getJson } from "@/lib/api";
@@ -50,6 +51,7 @@ export default function ShopPage() {
       <PageHeader image="shop" eyebrow="Shop" title={<>Shop with <span className="text-metal">Denula</span></>} intro="Vehicles, spare parts, gems and imported goods - order online or ask our team.">
         <Link href={enquireHref("IMPORT", "Shop order")} className="btn-3d btn-gold">Ask about an item</Link>
       </PageHeader>
+      <PointsNote what="Shopping with Denula" />
       <Section>
         <SectionTitle eyebrow="Available now" title="Products" />
         <Suspense fallback={<GridSkeleton />}>

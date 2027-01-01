@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { InlineAds } from "@/components/Ads";
 import DivisionServices from "@/components/DivisionServices";
+import PointsNote from "@/components/PointsNote";
 import GridSkeleton from "@/components/Skeleton";
 import VisaNotice from "@/components/VisaNotice";
 import { EmptyState, Grid, ListingCard, PageHeader, Section, SectionTitle, enquireHref } from "@/components/ui";
@@ -61,6 +62,7 @@ export default function ToursPage() {
         <Link href={enquireHref("TRAVEL", "Tailor-made holiday package")} className="btn-3d btn-gold">Request a tailor-made tour</Link>
         <Link href="/appointments?division=TRAVEL" className="btn-3d">Book a meeting</Link>
       </PageHeader>
+      <PointsNote what="Every ticket and tour" />
       <Section>
         <DivisionServices division={division} details={DETAILS} />
         <VisaNotice className="mt-8" />

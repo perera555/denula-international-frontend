@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import Hero3D from "@/components/Hero3D";
 import HeroBackground from "@/components/HeroBackground";
+import FestivalGreeting from "@/components/FestivalGreeting";
 import DivisionCard3D from "@/components/DivisionCard3D";
 import PhotoMarquee from "@/components/PhotoMarquee";
 import ReviewsSection from "@/components/ReviewsSection";
@@ -39,6 +40,7 @@ export default function Home() {
           <HeroBackground />
           <div className="relative mx-auto grid min-h-[640px] max-w-7xl items-center gap-6 px-6 py-14 md:px-10 lg:min-h-[720px] lg:grid-cols-[1.1fr_1fr]">
             <div className="relative z-10 text-white">
+              <FestivalGreeting />
               <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.25em] text-gold-soft backdrop-blur-md">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" /> Kaduwela · Sri Lanka · Worldwide
               </p>

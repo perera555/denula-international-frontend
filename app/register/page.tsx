@@ -5,7 +5,7 @@ import MemberCard from "@/components/MemberCard";
 
 export const metadata: Metadata = { title: "Create an account" };
 
-const PERKS = ["Earn 1 point for every Rs. 100 you spend", "Free gifts at 7,500, 10,000 and 20,000 points", "Member-only offers from all six divisions", "Track enquiries, quotations and appointments"];
+const PERKS = ["Earn 1 point for every Rs. 100 you spend", "Apply for gift cards at 7,500, 10,000 and 20,000 points", "Member-only offers from all six divisions", "Track enquiries, quotations and appointments"];
 
 export default function RegisterPage() {
   return (
