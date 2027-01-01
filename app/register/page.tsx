@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import AuthForm from "@/components/AuthForm";
 import MemberCard from "@/components/MemberCard";
 
 export const metadata: Metadata = { title: "Create an account" };
 
-const PERKS = ["Earn points on every purchase and booking", "Member-only offers from all six divisions", "Track enquiries, quotations and appointments"];
+const PERKS = ["Earn 1 point for every Rs. 100 you spend", "Apply for gift cards at 7,500, 10,000 and 20,000 points", "Member-only offers from all six divisions", "Track enquiries, quotations and appointments"];
 
 export default function RegisterPage() {
   return (
@@ -24,7 +25,10 @@ export default function RegisterPage() {
           ))}
         </ul>
       </div>
-      <AuthForm mode="register" />
+      {/* the form reads ?next= and ?error=, so it needs a Suspense boundary */}
+      <Suspense fallback={<div className="glass h-96 animate-pulse rounded-3xl" />}>
+        <AuthForm mode="register" />
+      </Suspense>
     </div>
   );
 }

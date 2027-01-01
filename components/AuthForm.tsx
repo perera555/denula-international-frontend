@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { GoogleButton, GoogleLinkPanel, googleError } from "./GoogleSignIn";
 import PasswordField from "./PasswordField";
 
 const SAVED_EMAIL = "denula.savedEmail";
@@ -13,7 +14,12 @@ const SAVED_EMAIL = "denula.savedEmail";
 // save them (the fields use the standard autocomplete names).
 export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const params = useSearchParams();
+  // where to go afterwards, e.g. back to the booking page (this site only)
+  const wanted = params.get("next");
+  const next = wanted && /^\/(?![/\\])[^\\\s]*$/.test(wanted) ? wanted : null;
+  const keepNext = next ? `?next=${encodeURIComponent(next)}` : "";
+  const [error, setError] = useState<string | null>(googleError(params.get("error")));
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [rememberEmail, setRememberEmail] = useState(true);
@@ -57,7 +63,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       await post("/api/auth/login", { email: email.trim(), password, remember: form.get("remember") == "on" });
       if (rememberEmail) localStorage.setItem(SAVED_EMAIL, email.trim());
       else localStorage.removeItem(SAVED_EMAIL);
-      router.push(mode == "register" ? "/account?welcome=1" : "/account");
+      router.push(next ?? (mode == "register" ? "/account?welcome=1" : "/account"));
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -66,8 +72,35 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
     }
   }
 
+  if (mode == "login" && params.get("link") == "google") {
+    return (
+      <GoogleLinkPanel
+        onDone={(to) => {
+          router.push(to);
+          router.refresh();
+        }}
+      />
+    );
+  }
+
   return (
     <form onSubmit={submit} className="glass space-y-4 rounded-3xl p-8">
+      {mode == "register" && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/denula-logo.png" alt="Denula International logo" width={80} height={80} className="mx-auto h-20 w-20 rounded-2xl bg-white p-1 shadow-[0_16px_40px_-15px_rgba(212,160,58,0.8)] ring-2 ring-gold/70" />
+      )}
+      <GoogleButton next={next ?? (mode == "register" ? "/account?welcome=1" : "/account")} />
+      {mode == "register" && (
+        <p className="text-center text-xs text-slate-500">
+          By continuing with Google you agree to our{" "}
+          <Link href="/legal/terms-and-conditions" target="_blank" className="font-semibold text-blue hover:underline">Terms</Link>,{" "}
+          <Link href="/legal/account-terms" target="_blank" className="font-semibold text-blue hover:underline">Account Terms</Link> and{" "}
+          <Link href="/legal/privacy-policy" target="_blank" className="font-semibold text-blue hover:underline">Privacy Policy</Link>.
+        </p>
+      )}
+      <div className="flex items-center gap-3 text-xs text-slate-500">
+        <span className="h-px flex-1 bg-slate-200" /> or use your email <span className="h-px flex-1 bg-slate-200" />
+      </div>
       {mode == "register" && (
         <div className="grid grid-cols-2 gap-4">
           <label>
@@ -129,9 +162,9 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       </button>
       <p className="text-center text-sm text-slate-600">
         {mode == "login" ? (
-          <>New here? <Link href="/register" className="font-semibold text-blue hover:underline">Create an account</Link></>
+          <>New here? <Link href={`/register${keepNext}`} className="font-semibold text-blue hover:underline">Create an account</Link></>
         ) : (
-          <>Already have an account? <Link href="/login" className="font-semibold text-blue hover:underline">Sign in</Link></>
+          <>Already have an account? <Link href={`/login${keepNext}`} className="font-semibold text-blue hover:underline">Sign in</Link></>
         )}
       </p>
     </form>
