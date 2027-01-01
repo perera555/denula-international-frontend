@@ -10,7 +10,7 @@ export default function PointsNote({ what }: { what: string }) {
         <div>
           <p className="font-display text-lg font-semibold text-navy">🎁 {what} earns member points</p>
           <p className="mt-1 text-sm text-slate-600">
-            Every Rs. 100 you pay gives you 1 point. Apply for a gift card at 7,500, 10,000 and 20,000 points.
+            Points are added to your free member card when your payment is confirmed.
           </p>
         </div>
         <Link href="/account" className="btn-ghost">See my card</Link>
